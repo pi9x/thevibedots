@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Canvas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Pixel Canvas</h1>
+    <div class="user-badge">
+      Playing as <strong id="username">…</strong>
+    </div>
+  </header>
+
+  <main>
+    <section class="controls">
+      <p class="label">Pick a color to place the next pixel</p>
+      <div id="color-options" class="color-options" aria-label="Color choices">
+        <!-- three buttons inserted by app.js -->
+      </div>
+      <p id="status" class="status"></p>
+    </section>
+
+    <section class="preview">
+      <div class="canvas-meta">
+        Canvas&nbsp;<span id="canvas-dim">1 × 1</span>
+        &nbsp;·&nbsp;
+        <span id="filled-count">0</span> pixel(s) placed
+      </div>
+      <canvas id="canvas"></canvas>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

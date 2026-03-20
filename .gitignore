@@ -1,0 +1,14 @@
+.env
+
+# Rust
+target/
+
+# .NET
+bin/
+obj/
+
+# JetBrains
+.idea/
+
+# Claude
+.claude/

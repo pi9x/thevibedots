@@ -1,0 +1,69 @@
+services:
+  canvas-api:
+    build:
+      context: ./src/canvas-api
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_URLS: ${ASPNETCORE_URLS}
+      EventStore__ConnectionString: ${EVENTSTORE_CONNECTION_STRING}
+      Redis__ConnectionString: ${REDIS_CONNECTION_STRING}
+    depends_on:
+      eventstore:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+  canvas-projector:
+    build:
+      context: ./src/canvas-projector
+      dockerfile: Dockerfile
+    environment:
+      EVENTSTORE_URL: ${EVENTSTORE_URL}
+      REDIS_URL: ${REDIS_URL}
+      RUST_LOG: ${RUST_LOG}
+    depends_on:
+      eventstore:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+  eventstore:
+    image: eventstore/eventstore:24.2.0-bookworm-slim
+    environment:
+      EVENTSTORE_CLUSTER_SIZE: ${EVENTSTORE_CLUSTER_SIZE}
+      EVENTSTORE_RUN_PROJECTIONS: ${EVENTSTORE_RUN_PROJECTIONS}
+      EVENTSTORE_START_STANDARD_PROJECTIONS: ${EVENTSTORE_START_STANDARD_PROJECTIONS}
+      EVENTSTORE_INSECURE: ${EVENTSTORE_INSECURE}
+      EVENTSTORE_ENABLE_ATOM_PUB_OVER_HTTP: ${EVENTSTORE_ENABLE_ATOM_PUB_OVER_HTTP}
+      EVENTSTORE_MEM_DB: ${EVENTSTORE_MEM_DB}
+    ports:
+      - "2113:2113"
+    volumes:
+      - eventstore-data:/var/lib/eventstore
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:2113/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --save 60 1 --loglevel warning
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  eventstore-data:
+  redis-data:
